@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+pydantic
+openai
+anthropic
+google-genai
+groq
+requests
+streamlit
+pandas
+plotly
+
