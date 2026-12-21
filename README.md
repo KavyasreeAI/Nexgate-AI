@@ -1,25 +1,138 @@
+# ⚡ NEXGATE AI
+### Universal Multi-Provider LLM Gateway
 
-## 🏗️ System Architecture
+NEXGATE AI is a portfolio prototype that provides a unified API gateway for interacting with multiple Large Language Model (LLM) providers through a centralized backend.
+
+It demonstrates AI provider integration, model routing, multi-model comparison, smart fallback, API authentication, request monitoring, and analytics.
+
+## 🚀 Key Features
+
+- Unified FastAPI backend
+- OpenAI API integration
+- Anthropic Claude integration
+- Google Gemini integration
+- Groq-hosted Llama integration
+- Mistral API integration
+- Multi-provider model comparison
+- Smart provider fallback
+- API key authentication
+- Basic request rate limiting
+- SQLite request logging
+- Streamlit analytics dashboard
+- CSV request-log export
+- Interactive Swagger API documentation
+
+## 🏗️ Architecture
 
 ```mermaid
 flowchart TD
-    A[Client / Developer] --> B[NEXGATE AI FastAPI Gateway]
-    B --> C[Authentication & Rate Limiting]
-    C --> D[Intelligent Model Router]
-
-    D --> E[OpenAI GPT]
-    D --> F[Anthropic Claude]
-    D --> G[Google Gemini]
-    D --> H[Llama via Groq]
-    D --> I[Mistral AI]
-
-    E --> J[Unified Response]
-    F --> J
-    G --> J
-    H --> J
-    I --> J
-
-    J --> K[Monitoring & Analytics]
-    K --> L[SQLite Database]
-    K --> M[Dashboard]
+    A[Client Application] --> B[NEXGATE AI Gateway]
+    B --> C[Authentication]
+    C --> D[Rate Limiting]
+    D --> E[Provider Router]
+    E --> F[OpenAI]
+    E --> G[Claude]
+    E --> H[Gemini]
+    E --> I[Groq Llama]
+    E --> J[Mistral]
+    B --> K[SQLite Logs]
+    K --> L[Streamlit Dashboard]
 ```
+
+## 📁 Project Structure
+
+```text
+NEXGATE-AI/
+├── app/
+│   └── main.py
+├── dashboard.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── README.md
+├── ARCHITECTURE.md
+└── LICENSE
+```
+
+## 🛠️ Technology Stack
+
+- **Language:** Python
+- **Backend:** FastAPI
+- **Frontend:** Streamlit
+- **Database:** SQLite
+- **API Documentation:** Swagger / OpenAPI
+- **AI Providers:** OpenAI, Anthropic, Google Gemini, Groq, Mistral
+
+## 🔌 API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Gateway information |
+| GET | `/health` | Health check |
+| GET | `/v1/info` | Provider information |
+| POST | `/v1/chat/openai` | OpenAI requests |
+| POST | `/v1/chat/claude` | Claude requests |
+| POST | `/v1/chat/gemini` | Gemini requests |
+| POST | `/v1/chat/groq` | Groq requests |
+| POST | `/v1/chat/mistral` | Mistral requests |
+| POST | `/v1/compare` | Compare AI models |
+| POST | `/v1/chat/fallback` | Smart fallback |
+| GET | `/dashboard/stats` | Request analytics |
+
+## ⚙️ Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/KavyasreeAI/NEXGATE-AI.git
+cd NEXGATE-AI
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Configure your API credentials using environment variables. Refer to `.env.example` for the required variable names.
+
+Never upload real API keys to GitHub.
+
+Start the backend:
+
+```bash
+uvicorn main:app --app-dir app --host 0.0.0.0 --port 8001
+```
+
+Start the Streamlit dashboard in another terminal:
+
+```bash
+streamlit run dashboard.py
+```
+
+Open API documentation:
+
+```text
+http://localhost:8001/docs
+```
+
+## 🔐 Security
+
+- Provider API keys are stored outside the source code.
+- Gateway authentication uses an environment variable.
+- Basic in-memory rate limiting is implemented.
+- SQLite stores request metadata.
+- This project is a learning and portfolio prototype, not a production-hardened gateway.
+
+## 📊 Project Status
+
+**Portfolio Prototype – Development and Testing**
+
+Provider integrations require valid API credentials, supported models, and available provider quotas. Individual integrations should be verified before being considered fully operational.
+
+## 👩‍💻 Author
+
+Developed as an AI Engineering Portfolio Project.
+
+**NEXGATE AI – One Gateway. Multiple AI Models.**
+
