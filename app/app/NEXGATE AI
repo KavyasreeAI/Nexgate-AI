@@ -1,1 +1,318 @@
 
+import os
+import requests
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+
+BASE = "http://127.0.0.1:8001"
+API_KEY = os.getenv("NEXGATE_API_KEY", "")
+
+HEADERS = {"X-API-Key": API_KEY}
+
+st.set_page_config(
+    page_title="NEXGATE AI",
+    page_icon="⚡",
+    layout="wide"
+)
+
+st.markdown("""
+<style>
+.stApp {
+    background: #F4F7FB;
+}
+.block-container {
+    padding-top: 2rem;
+}
+.hero {
+    background: linear-gradient(120deg, #14213D, #263F67);
+    padding: 30px;
+    border-radius: 18px;
+    color: white;
+    margin-bottom: 22px;
+}
+.hero h1 {
+    color: white;
+    font-size: 36px;
+}
+.hero p {
+    color: #DCE6F5;
+}
+div[data-testid="stMetric"] {
+    background: white;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid #E5EAF2;
+}
+.response-card {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid #E5EAF2;
+}
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="hero">
+<h1>⚡ NEXGATE AI</h1>
+<p>Universal Multi-Provider Large Language Model Gateway</p>
+<p>One API. Multiple AI providers. Unified experience.</p>
+</div>
+""", unsafe_allow_html=True)
+
+# Backend health
+try:
+    health = requests.get(BASE + "/health", timeout=5)
+    backend_ok = health.status_code == 200
+except Exception:
+    backend_ok = False
+
+c1, c2, c3 = st.columns(3)
+c1.metric("Gateway Status", "Online" if backend_ok else "Offline")
+c2.metric("AI Providers", "5")
+c3.metric("Platform", "NEXGATE v5")
+
+if not backend_ok:
+    st.error("Backend is offline. Start the FastAPI server in Colab.")
+    st.stop()
+
+if not API_KEY:
+    st.error("NEXGATE_API_KEY is missing. Restart with your gateway key.")
+    st.stop()
+
+chat_tab, compare_tab, fallback_tab, analytics_tab, about_tab = st.tabs([
+    "💬 AI Playground",
+    "⚖️ Compare Models",
+    "🔄 Smart Fallback",
+    "📊 Analytics",
+    "ℹ️ About"
+])
+
+provider_routes = {
+    "OpenAI": "/v1/chat/openai",
+    "Claude": "/v1/chat/claude",
+    "Gemini": "/v1/chat/gemini",
+    "Groq / Llama": "/v1/chat/groq",
+    "Mistral": "/v1/chat/mistral"
+}
+
+with chat_tab:
+    st.subheader("AI Playground")
+    st.caption("Send a prompt to your selected AI provider.")
+
+    provider = st.selectbox(
+        "Choose AI Provider",
+        list(provider_routes.keys())
+    )
+
+    model = st.text_input(
+        "Model (optional)",
+        placeholder="Leave empty to use the backend default model"
+    )
+
+    prompt = st.text_area(
+        "Your Prompt",
+        height=150,
+        placeholder="Ask anything..."
+    )
+
+    temperature = st.slider(
+        "Temperature",
+        0.0, 1.0, 0.7, 0.1
+    )
+
+    if st.button("Generate AI Response", type="primary"):
+        if not prompt.strip():
+            st.warning("Please enter a prompt.")
+        else:
+            payload = {
+                "prompt": prompt,
+                "temperature": temperature
+            }
+            if model.strip():
+                payload["model"] = model.strip()
+
+            with st.spinner(f"Connecting to {provider}..."):
+                try:
+                    response = requests.post(
+                        BASE + provider_routes[provider],
+                        json=payload,
+                        headers=HEADERS,
+                        timeout=150
+                    )
+
+                    if response.ok:
+                        data = response.json()
+                        st.success("Response received")
+                        st.markdown("### AI Response")
+                        st.markdown(data.get("response", "No response returned"))
+                        st.caption(
+                            "Provider: " + str(data.get("provider", provider))
+                            + " | Model: " + str(data.get("model", "Default"))
+                            + " | Latency: " + str(data.get("latency_seconds", "N/A"))
+                            + " seconds"
+                        )
+                        if data.get("usage"):
+                            st.json(data["usage"])
+                    else:
+                        st.error(f"Provider error ({response.status_code})")
+                        st.code(response.text[:2500])
+                except Exception as e:
+                    st.error(str(e))
+
+with compare_tab:
+    st.subheader("Multi-Model Comparison")
+    st.write("Send the same prompt to all five configured providers.")
+
+    compare_prompt = st.text_area(
+        "Comparison Prompt",
+        key="compare_prompt",
+        height=120
+    )
+
+    if st.button("Compare All Providers", type="primary"):
+        if not compare_prompt.strip():
+            st.warning("Enter a prompt first.")
+        else:
+            with st.spinner("Querying all configured providers..."):
+                try:
+                    r = requests.post(
+                        BASE + "/v1/compare",
+                        json={"prompt": compare_prompt},
+                        headers=HEADERS,
+                        timeout=300
+                    )
+                    if r.ok:
+                        results = r.json().get("results", {})
+                        for name, result in results.items():
+                            with st.expander(name.upper(), expanded=True):
+                                if isinstance(result, dict) and result.get("response"):
+                                    st.write(result["response"])
+                                    st.caption(
+                                        "Model: " + str(result.get("model", "N/A"))
+                                        + " | Latency: "
+                                        + str(result.get("latency_seconds", "N/A"))
+                                    )
+                                else:
+                                    st.warning(str(result))
+                    else:
+                        st.error(r.text[:2500])
+                except Exception as e:
+                    st.error(str(e))
+
+with fallback_tab:
+    st.subheader("Smart Provider Fallback")
+    st.write("The gateway tries configured providers in sequence until one succeeds.")
+
+    fallback_prompt = st.text_area(
+        "Fallback Prompt",
+        key="fallback_prompt",
+        height=120
+    )
+
+    if st.button("Run Smart Fallback", type="primary"):
+        if not fallback_prompt.strip():
+            st.warning("Enter a prompt.")
+        else:
+            with st.spinner("Trying available providers..."):
+                try:
+                    r = requests.post(
+                        BASE + "/v1/chat/fallback",
+                        json={"prompt": fallback_prompt},
+                        headers=HEADERS,
+                        timeout=300
+                    )
+                    if r.ok:
+                        data = r.json()
+                        st.success(
+                            "Selected provider: "
+                            + str(data.get("selected_provider"))
+                        )
+                        st.markdown("### Response")
+                        st.write(
+                            data.get("result", {}).get("response", "No response")
+                        )
+                        if data.get("fallback_errors"):
+                            with st.expander("Provider attempts"):
+                                st.json(data["fallback_errors"])
+                    else:
+                        st.error(r.text[:2500])
+                except Exception as e:
+                    st.error(str(e))
+
+with analytics_tab:
+    st.subheader("Gateway Analytics")
+
+    try:
+        r = requests.get(
+            BASE + "/dashboard/stats",
+            headers=HEADERS,
+            timeout=10
+        )
+
+        if r.ok:
+            data = r.json()
+
+            a, b, c, d = st.columns(4)
+            a.metric("Total Requests", data.get("total_requests", 0))
+            b.metric("Successful", data.get("successful_requests", 0))
+            c.metric("Failed", data.get("failed_requests", 0))
+            d.metric(
+                "Average Latency",
+                str(data.get("average_latency_ms", 0)) + " ms"
+            )
+
+            endpoints = data.get("endpoint_statistics", [])
+            if endpoints:
+                df = pd.DataFrame(endpoints)
+                st.markdown("### Endpoint Usage")
+                fig = px.bar(
+                    df,
+                    x="endpoint",
+                    y="requests",
+                    title="Requests by Endpoint"
+                )
+                st.plotly_chart(fig, use_container_width=True)
+
+            recent = data.get("recent_requests", [])
+            if recent:
+                st.markdown("### Recent Requests")
+                st.dataframe(
+                    pd.DataFrame(recent),
+                    use_container_width=True,
+                    hide_index=True
+                )
+        else:
+            st.error("Analytics error: " + r.text[:1000])
+    except Exception as e:
+        st.error(str(e))
+
+with about_tab:
+    st.subheader("About NEXGATE AI")
+    st.write("""
+    NEXGATE AI is a multi-provider LLM gateway portfolio prototype.
+
+    **Integrated provider routes**
+    - OpenAI
+    - Anthropic Claude
+    - Google Gemini
+    - Groq-hosted Llama
+    - Mistral
+
+    **Gateway capabilities**
+    - Unified API routing
+    - Model comparison
+    - Smart fallback
+    - API key authentication
+    - Basic rate limiting
+    - SQLite request analytics
+
+    **Technology**
+    Python, FastAPI, Streamlit, SQLite, Plotly and provider APIs.
+    """)
+
+st.divider()
+st.caption("NEXGATE AI | AI Engineering Portfolio Prototype")
+
+
