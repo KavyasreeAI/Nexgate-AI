@@ -175,20 +175,6 @@ streamlit run dashboard.py
 
 <img width="1208" height="399" alt="Screenshot (329)" src="https://github.com/user-attachments/assets/c706669e-e315-4615-a6d1-a19036f13c16" />
 
-## 📸 Project Screenshots
-
-### AI Dashboard
-![NEXGATE AI Dashboard](screenshots/dashboard.png)
-
-### Gemini AI Response
-![Gemini AI Response](screenshots/gemini-response.png)
-
-
-
-
-
-
-
 
 Project dashboard and AI response screenshots will be added here.
 
