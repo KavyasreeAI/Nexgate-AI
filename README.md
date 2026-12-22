@@ -162,6 +162,24 @@ NEXGATE AI is an evolving portfolio prototype. Google Gemini integration has bee
 ```bash
 pip install -r requirements.txt
 streamlit run dashboard.py
-```
+```# NEXGATE AI Screenshots
+
+<img width="1217" height="432" alt="Screenshot (326)" src="https://github.com/user-attachments/assets/59f9937b-5e4f-4a14-bc9c-e6a96fdbdd75" />
+
+
+<img width="1216" height="421" alt="Screenshot (327)" src="https://github.com/user-attachments/assets/344dc290-c406-4d03-ae48-723e09d8c89b" />
+
+
+<img width="1216" height="424" alt="Screenshot (328)" src="https://github.com/user-attachments/assets/c9b3d09a-4072-437c-a5b6-bebdaa05bc86" />
+
+
+<img width="1208" height="399" alt="Screenshot (329)" src="https://github.com/user-attachments/assets/c706669e-e315-4615-a6d1-a19036f13c16" />
+
+
+
+
+
+
+Project dashboard and AI response screenshots will be added here.
 
 **Note:** Add your Gemini API key securely when prompted. Never upload API keys or `.env` secrets to GitHub.
