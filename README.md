@@ -135,4 +135,33 @@ Provider integrations require valid API credentials, supported models, and avail
 Developed as an AI Engineering Portfolio Project.
 
 **NEXGATE AI – One Gateway. Multiple AI Models.**
+## 🚀 Latest Update – AI Playground
 
+NEXGATE AI now includes a working Google Gemini-powered AI Playground.
+
+### Current Features
+- Interactive AI prompt interface
+- Google Gemini integration
+- Automatic retry for temporary API errors
+- Response generation and timing
+- Streamlit dashboard interface
+
+### Technology Stack
+- Python
+- Streamlit
+- FastAPI
+- Google Gemini API
+- Requests
+- SQLite
+
+### Project Status
+NEXGATE AI is an evolving portfolio prototype. Google Gemini integration has been tested successfully. Other provider integrations are under development and testing.
+
+### Run the Dashboard
+
+```bash
+pip install -r requirements.txt
+streamlit run dashboard.py
+```
+
+**Note:** Add your Gemini API key securely when prompted. Never upload API keys or `.env` secrets to GitHub.
